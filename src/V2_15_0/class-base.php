@@ -25,16 +25,16 @@
  * @package immonex\WordPressFreePluginCore
  */
 
-namespace immonex\WordPressFreePluginCore\V2_14_5;
+namespace immonex\WordPressFreePluginCore\V2_15_0;
 
 /**
  * Base class for free immonex WordPress plugins.
  *
- * @version 2.14.5
+ * @version 2.15.0
  */
 abstract class Base {
 
-	const CORE_VERSION = '2.14.5';
+	const CORE_VERSION = '2.15.0';
 
 	/**
 	 * Minimun WP capability to access the plugin options page

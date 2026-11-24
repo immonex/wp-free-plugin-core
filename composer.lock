@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8f46a50b0a08c8725ae409a2cdfbbc49",
+    "content-hash": "9939873e2d9b4ca72b92b195b81f8124",
     "packages": [
         {
             "name": "html2text/html2text",
@@ -287,12 +287,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/twigphp/Twig.git",
-                "reference": "beb4b229784425ceb6514cec9c573b3e42b30703"
+                "reference": "6a8d31536b457344adba05a6f07aa5d10b3929a9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/twigphp/Twig/zipball/beb4b229784425ceb6514cec9c573b3e42b30703",
-                "reference": "beb4b229784425ceb6514cec9c573b3e42b30703",
+                "url": "https://api.github.com/repos/twigphp/Twig/zipball/6a8d31536b457344adba05a6f07aa5d10b3929a9",
+                "reference": "6a8d31536b457344adba05a6f07aa5d10b3929a9",
                 "shasum": ""
             },
             "require": {
@@ -360,7 +360,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-29T12:43:00+00:00"
+            "time": "2026-11-24T12:49:17+00:00"
         }
     ],
     "packages-dev": [
@@ -715,12 +715,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/nikic/PHP-Parser.git",
-                "reference": "679d41ede0ad4236c22dbb52155aaa1b159b4d5c"
+                "reference": "24c72b4d84130ea4ae01b926631faf53f6aea7e0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/679d41ede0ad4236c22dbb52155aaa1b159b4d5c",
-                "reference": "679d41ede0ad4236c22dbb52155aaa1b159b4d5c",
+                "url": "https://api.github.com/repos/nikic/PHP-Parser/zipball/24c72b4d84130ea4ae01b926631faf53f6aea7e0",
+                "reference": "24c72b4d84130ea4ae01b926631faf53f6aea7e0",
                 "shasum": ""
             },
             "require": {
@@ -765,7 +765,7 @@
                 "issues": "https://github.com/nikic/PHP-Parser/issues",
                 "source": "https://github.com/nikic/PHP-Parser/tree/master"
             },
-            "time": "2026-11-05T11:53:56+00:00"
+            "time": "2026-11-22T11:40:28+00:00"
         },
         {
             "name": "phar-io/manifest",
@@ -1211,12 +1211,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "94f45a9cdfbfd41b0232dee3d80c9b5e4de833fd"
+                "reference": "2b030945fc0684402675ba1b62e646e39f36a85c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/94f45a9cdfbfd41b0232dee3d80c9b5e4de833fd",
-                "reference": "94f45a9cdfbfd41b0232dee3d80c9b5e4de833fd",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/2b030945fc0684402675ba1b62e646e39f36a85c",
+                "reference": "2b030945fc0684402675ba1b62e646e39f36a85c",
                 "shasum": ""
             },
             "require": {
@@ -1298,7 +1298,7 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-11-14T16:19:27+00:00"
+            "time": "2026-11-23T07:02:45+00:00"
         },
         {
             "name": "sebastian/cli-parser",

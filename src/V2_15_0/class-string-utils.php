@@ -5,7 +5,7 @@
  * @package immonex\WordPressFreePluginCore
  */
 
-namespace immonex\WordPressFreePluginCore\V2_14_5;
+namespace immonex\WordPressFreePluginCore\V2_15_0;
 
 /**
  * String related utility methods.
@@ -1328,7 +1328,7 @@ class String_Utils {
 	 *
 	 * @since 1.8.0
 	 *
-	 * @param string|string[] $source_paths Source path(s).
+	 * @param string|string[] $source_paths  Source path(s).
 	 * @param string          $start_pattern Pattern to start shortening from (optional, defaults to "wp-content/").
 	 * @param string          $prefix        Prefix to prepend to shortened paths (optional, default "…").
 	 *
@@ -1357,6 +1357,38 @@ class String_Utils {
 	} // shorten_paths
 
 	/**
+	 * Shorten a filename "from the middle" for output purposes
+	 * (e.g. foosnafubar.txt -> foo…bar.txt).
+	 *
+	 * @since 2.15.0
+	 *
+	 * @param string $filename Filename or path.
+	 * @param int    $max_len  Maximum length (incl. shortening character and extension, min. 9).
+	 *
+	 * @return string|string[] Shortened paths.
+	 */
+	public static function shorten_filename( $filename, $max_len ) {
+		if ( $max_len < 9 ) {
+			$max_len = 9;
+		}
+
+		$path_info = pathinfo( $filename );
+		$ext       = ! empty( $path_info['extension'] ) ? ".{$path_info['extension']}" : '';
+		$ext_len   = strlen( $ext );
+		$base      = ! empty( $path_info['filename'] ) ? $path_info['filename'] : basename( $filename, $ext );
+		$base_len  = strlen( $base );
+
+		if ( $base_len + $ext_len <= $max_len ) {
+			return $filename;
+		}
+
+		$first_half  = ceil( ( $max_len - 1 - $ext_len ) / 2 );
+		$second_half = floor( ( $max_len - 1 - $ext_len ) / 2 );
+
+		return substr( $base, 0, $first_half ) . '…' . substr( $base, $second_half * -1 ) . $ext;
+	} // shorten_filename
+
+	/**
 	 * Convert php.ini style memory statements (10k, 20m, 2g) into bytes.
 	 *
 	 * @since 1.8.0
@@ -1370,7 +1402,6 @@ class String_Utils {
 	public static function get_bytes( $value, $format = false ) {
 		$value = trim( $value );
 		$last  = strtolower( $value[ strlen( $value ) - 1 ] );
-
 		$bytes = (int) $value;
 
 		switch ( $last ) {

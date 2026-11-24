@@ -5,7 +5,7 @@
  * @package immonex\WordPressFreePluginCore
  */
 
-namespace immonex\WordPressFreePluginCore\V2_14_5;
+namespace immonex\WordPressFreePluginCore\V2_15_0;
 
 /**
  * Embedding related utilities.

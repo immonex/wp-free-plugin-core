@@ -287,14 +287,32 @@
 }
 
 .immonex-plugin-options__thumbnail {
+	display: inline-block;
 	position: relative;
-	max-width: 128px;
-	max-height: 128px;
-	margin-right: 16px;
-	padding: 4px;
+	vertical-align: top;
+	margin-right: 8px;
+	padding: 8px;
 	background-color: rgba(255, 255, 255, .5);
 	border-radius: 2px;
-	display: inline-block;
+}
+
+.immonex-plugin-options__thumbnail-inner-wrap {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	width: 128px;
+	height: 128px;
+}
+
+.immonex-plugin-options__thumbnail-title {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 136px;
+	padding: 4px 4px 8px 4px;
+	background-color: rgba(255, 255, 255, .85);
+	text-align: center;
+	font-size: 10px;
 }
 
 .immonex-plugin-options__thumbnail img {

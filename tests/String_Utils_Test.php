@@ -104,6 +104,30 @@ class String_Utils_Test extends WP_UnitTestCase {
 		$this->assertEquals( $expected, ( "{$this->ns}\String_Utils" )::shorten_paths( $source, '/uploads/', '...' ) );
 	} // test_shorten_paths
 
+	public function test_shorten_filename() {
+		$source   = 'foosnafubar.txt';
+		$expected = 'foo…bar.txt';
+		$this->assertEquals( $expected, ( "{$this->ns}\String_Utils" )::shorten_filename( $source, 11 ) );
+
+		$expected = 'foos…bar.txt';
+		$this->assertEquals( $expected, ( "{$this->ns}\String_Utils" )::shorten_filename( $source, 12 ) );
+
+		$expected = 'foos…ubar.txt';
+		$this->assertEquals( $expected, ( "{$this->ns}\String_Utils" )::shorten_filename( $source, 13 ) );
+
+		$source   = '/var/www/foosnafubar.txt';
+		$expected = 'fo…ar.txt';
+		$this->assertEquals( $expected, ( "{$this->ns}\String_Utils" )::shorten_filename( $source, 5 ) );
+
+		$source   = 'foosnafubar.jpeg';
+		$expected = 'foos…bar.jpeg';
+		$this->assertEquals( $expected, ( "{$this->ns}\String_Utils" )::shorten_filename( $source, 13 ) );
+
+		$source   = 'foosnafubar';
+		$expected = 'foos…ubar';
+		$this->assertEquals( $expected, ( "{$this->ns}\String_Utils" )::shorten_filename( $source, 8 ) );
+	} // test_shorten_filename
+
 	public function test_get_bytes() {
 		$this->assertEquals( 0, ( "{$this->ns}\String_Utils" )::get_bytes( '0' ) );
 		$this->assertEquals( 0, ( "{$this->ns}\String_Utils" )::get_bytes( '0B' ) );

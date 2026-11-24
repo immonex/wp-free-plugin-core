@@ -1018,56 +1018,104 @@ class Settings_Helper {
 	} // render_checkbox_group
 
 	/**
-	 * Render an image select element.
+	 * Render an image select element (proxy method for render_media_select due
+	 * to compatibility reasons).
 	 *
 	 * @since 1.3.4
 	 *
 	 * @param array $args Image select properties.
 	 */
 	private function render_media_image_select( $args ) {
-		$image_preview = '';
-		if ( $args['value'] ) {
-			$attachment_ids = explode( ',', $args['value'] );
-			foreach ( $attachment_ids as $attachment_id ) {
-				$thumb_url = wp_get_attachment_thumb_url( trim( $attachment_id ) );
+		$args['media_type'] = 'image';
 
-				if ( $thumb_url ) {
-					$image_preview .= wp_sprintf(
+		echo $this->render_media_select( $args );
+	} // render_media_image_select
+
+	/**
+	 * Render a media select element.
+	 *
+	 * @since 2.15.0
+	 *
+	 * @param array $args Media selection properties.
+	 */
+	private function render_media_select( $args ) {
+		$media_type    = ! empty( $args['media_type'] ) ? $args['media_type'] : '';
+		$max_files     = ! empty( $args['max_files'] ) && (int) $args['max_files'] > 0 ? (int) $args['max_files'] : 1;
+		$current_files = [];
+
+		if ( $args['value'] ) {
+			$att_ids = explode( ',', $args['value'] );
+
+			foreach ( $att_ids as $att_id ) {
+				$att_id = (int) $att_id;
+				$att    = get_post( $att_id );
+
+				if ( ! $att || 'attachment' !== $att->post_type ) {
+					continue;
+				}
+
+				$icon_url = wp_get_attachment_image_url( $att_id, 'thumbnail', true );
+
+				if ( $icon_url ) {
+					$title = ! empty( $att->post_title ) ? $att->post_title : basename( $att->guid );
+
+					$current_files[] = wp_sprintf(
 						'<div class="immonex-plugin-options__thumbnail" data-field-id="%1$s" data-att-id="%2$s">' .
-							'<img src="%3$s" alt="Thumbnail">' .
+							'<div class="immonex-plugin-options__thumbnail-inner-wrap"><img src="%3$s" alt="%4$s" title="%5$s"></div>%6$s' .
 							'<div class="immonex-plugin-options__delete-icon"></div>' .
-							'</div>' . PHP_EOL,
+							'</div>',
 						$args['id'],
-						$attachment_id,
-						$thumb_url
+						$att_id,
+						$icon_url,
+						'Thumbnail/Icon',
+						esc_attr( $title ),
+						$max_files > 1 ? '<div class="immonex-plugin-options__thumbnail-title">' . $this->string_utils::shorten_filename( $title, 21 ) . '</div>' : ''
 					);
 				}
 			}
 		}
 
-		$max_files = ! empty( $args['max_files'] ) && (int) $args['max_files'] > 0 ? (int) $args['max_files'] : 1;
 		if ( ! empty( $args['select_button_text'] ) ) {
 			$select_button_text = $args['select_button_text'];
+		} elseif ( 'image' === $media_type ) {
+			$select_button_text = _n( 'Select image', 'Select images', $max_files, 'immonex-wp-free-plugin-core' );
+			$media_frame_title  = ! empty( $args['media_frame_title'] ) ? $args['media_frame_title'] : __( 'Image Selection', 'immonex-wp-free-plugin-core' );
 		} else {
-			$select_button_text = $max_files > 1 ?
-				__( 'Select images', 'immonex-wp-free-plugin-core' ) :
-				__( 'Select image', 'immonex-wp-free-plugin-core' );
+			$select_button_text = _n( 'Select file', 'Select files', $max_files, 'immonex-wp-free-plugin-core' );
+			$media_frame_title  = ! empty( $args['media_frame_title'] ) ? $args['media_frame_title'] : __( 'File Selection', 'immonex-wp-free-plugin-core' );
+		}
+
+		if ( $max_files > 1 ) {
+			$select_button_text .= wp_sprintf( ' (max. %d)', $max_files );
+		}
+
+		$button_attrs = [
+			'id'                           => $args['id'] . '-select-button',
+			'type'                         => 'button',
+			'class'                        => 'button',
+			'value'                        => $select_button_text,
+			'data-media-type'              => $media_type,
+			'data-media-frame-title'       => $media_frame_title,
+			'data-media-frame-button-text' => ! empty( $args['media_frame_button_text'] ) ? $args['media_frame_button_text'] : '',
+			'data-max-files'               => $max_files,
+		];
+
+		$button_attrs_string = '';
+		foreach ( $button_attrs as $attr => $value ) {
+			$button_attrs_string .= wp_sprintf( ' %s="%s"', $attr, esc_attr( $value ) );
 		}
 
 		$image_select = wp_sprintf(
 			PHP_EOL . '<div id="%3$s-media-wrapper" class="immonex-plugin-options__media-wrapper">' .
-				'%6$s</div>' .
-				'<input id="%3$s-select-button" type="button" class="button" value="%5$s" data-media-frame-title="%7$s" data-media-frame-button-text="%8$s" data-max-files="%9$s">' .
+				'%5$s</div>' .
+				'<input%6$s>' .
 				'<input id="%3$s" type="hidden" name="%1$s[%2$s]" value="%4$s" autocomplete="off">' . PHP_EOL,
 			$args['option_name'],
 			$args['name'],
 			$args['id'],
 			$args['value'],
-			$select_button_text,
-			$image_preview,
-			! empty( $args['media_frame_title'] ) ? $args['media_frame_title'] : '',
-			! empty( $args['media_frame_button_text'] ) ? $args['media_frame_button_text'] : '',
-			! empty( $args['max_files'] ) ? $args['max_files'] : '',
+			! empty( $current_files ) ? implode( PHP_EOL, $current_files ) : '',
+			$button_attrs_string
 		);
 
 		if ( isset( $args['wrap'] ) ) {
@@ -1075,7 +1123,7 @@ class Settings_Helper {
 		}
 
 		echo $image_select;
-	} // render_media_image_select
+	} // render_media_select
 
 	/**
 	 * Render a color picker element.

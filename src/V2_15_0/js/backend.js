@@ -119,15 +119,17 @@ immonex[iwpfpc_subns] = immonex[iwpfpc_subns] || (function($) {
 				wp.media.model.settings.post.id = set_to_post_id
 			}
 
-			let max_files = field.max_files || 1
-
-			file_frame = wp.media.frames.file_frame = wp.media({
+			const max_files = parseInt(field.max_files) || 1
+			const args = {
 				title: field.media_frame_title || params.default_media_frame_title,
 				button: {
 					text: field.media_frame_button_text || params.default_media_frame_button_text
 				},
-				multiple: max_files > 1 ? 'add' : false
-			})
+				multiple: max_files > 1 ? 'add' : false,
+				library: field.media_type ? { type: field.media_type } : null
+			}
+
+			file_frame = wp.media.frames.file_frame = wp.media(args)
 
 			file_frame.on('open', function() {
 				set_selected_media_items(file_frame, field.id)
@@ -143,22 +145,35 @@ immonex[iwpfpc_subns] = immonex[iwpfpc_subns] || (function($) {
 				for (attachment of selected_attachments) {
 					attachment_ids.push(String(attachment.id))
 
-					let attachment_url = ''
+					let title = attachment.title || attachment.filename
+					let att_icon_url = ''
+					let alt = 'Icon'
 
-					if (attachment.sizes.thumbnail && attachment.sizes.thumbnail.url) {
-						attachment_url = attachment.sizes.thumbnail.url
-					} else if (attachment.sizes.medium && attachment.sizes.medium.url) {
-						attachment_url = attachment.sizes.medium.url
-					} else if (attachment.sizes.full && attachment.sizes.full.url) {
-						attachment_url = attachment.sizes.full.url
-					} else if (attachment.url) {
-						attachment_url = attachment.url
+					if (attachment.sizes) {
+						if (attachment.sizes.thumbnail && attachment.sizes.thumbnail.url) {
+							att_icon_url = attachment.sizes.thumbnail.url
+						} else if (attachment.sizes.medium && attachment.sizes.medium.url) {
+							att_icon_url = attachment.sizes.medium.url
+						} else if (attachment.sizes.full && attachment.sizes.full.url) {
+							att_icon_url = attachment.sizes.full.url
+						} else if (attachment.url) {
+							att_icon_url = attachment.url
+						}
+
+						alt = 'Thumbnail'
 					}
 
-					if (attachment_url) {
+
+					if (!att_icon_url) {
+						att_icon_url = attachment.icon
+						alt = 'Icon'
+					}
+
+					if (att_icon_url) {
 						media_wrapper.append(
 							'<div class="immonex-plugin-options__thumbnail" data-field-id="' + field.id + '" data-att-id="' + attachment.id + '">' +
-							'<img src="' + attachment_url + '" alt="thumbnail">' +
+							'<div class="immonex-plugin-options__thumbnail-inner-wrap"><img src="' + att_icon_url + '" alt="' + alt + '" title="' + title + '"></div>' +
+							(max_files > 1 ? '<div class="immonex-plugin-options__thumbnail-title">' + shorten_filename(title, 21) + '</div>' : '')+
 							'<div class="immonex-plugin-options__delete-icon"></div>' +
 							'</div>'
 						)
@@ -180,6 +195,37 @@ immonex[iwpfpc_subns] = immonex[iwpfpc_subns] || (function($) {
 			wp.media.model.settings.post.id = wp_media_post_id
 		})
 	} // register_media_select_cb
+
+	/**
+	 * Shorten a filename or title "from the middle".
+	 */
+	const shorten_filename = function(filename, max_len) {
+		if (max_len < 9) {
+			max_len = 9;
+		}
+
+		const name = filename.split('/').pop();
+		const dot_pos = name.lastIndexOf('.');
+		const extension = dot_pos !== -1 ? name.slice(dot_pos + 1) : '';
+		const path_filename = dot_pos !== -1 ? name.slice(0, dot_pos) : name;
+
+		const ext = extension ? '.' + extension : '';
+		const extLen = ext.length;
+
+		const base = path_filename
+			? path_filename
+			: (ext && name !== ext && name.endsWith(ext) ? name.slice(0, -extLen) : name);
+		const baseLen = base.length;
+
+		if (baseLen + extLen <= max_len) {
+			return filename;
+		}
+
+		const first_half = Math.ceil((max_len - 1 - extLen) / 2);
+		const second_half = Math.floor((max_len - 1 - extLen) / 2);
+
+		return base.slice(0, first_half) + '…' + base.slice(-second_half) + ext;
+	} // shorten_filename
 
 	/**
 	 * Remove an image selected on a plugin options page.
@@ -229,6 +275,7 @@ immonex[iwpfpc_subns] = immonex[iwpfpc_subns] || (function($) {
 				if (!$._data(this, 'events')) {
 					const field = {
 						id: this.id.replace('-select-button', ''),
+						media_type: this.dataset.mediaType,
 						media_frame_title: this.dataset.mediaFrameTitle,
 						media_frame_button_text: this.dataset.mediaFrameButtonText,
 						max_files: this.dataset.maxFiles
